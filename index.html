@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
     <link rel="icon" href="data:," />
-    <title>我的食谱 · My Recipes</title>
+    <title>菜谱大全 · Recipe Collection</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@500;700;900&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet" />
@@ -142,9 +142,25 @@
         min-height: 42px;
       }
       .search input::placeholder { color: var(--ink-faint); }
-      /* 筛选折叠按钮：桌面版隐藏，工具栏内容在桌面版直接参与排版 */
-      .filter-toggle { display: none; }
+      /* 筛选折叠按钮：所有宽度都显示，默认展开，点一下收起整个筛选区（搜索、食材、国家、地方菜） */
+      .filter-toggle {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        border: 1px solid var(--line);
+        background: var(--card);
+        color: var(--ink);
+        border-radius: 999px;
+        padding: 6px 18px;
+        min-height: 44px;
+        cursor: pointer;
+        font-size: 15px;
+        font-weight: 700;
+      }
+      .filter-toggle .chev { transition: transform .2s ease; font-size: 12px; color: var(--vermillion); }
+      .filter-toggle[aria-expanded="true"] .chev { transform: rotate(180deg); }
       .toolbar-body { display: contents; }
+      .toolbar-body[hidden] { display: none !important; }
       .chips { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
       .chips .filter-label { font-size: 13.5px; color: var(--ink-faint); margin-right: 2px; }
       .chip {
@@ -406,7 +422,7 @@
       @media (max-width: 560px) {
         .wrap { padding: 0 16px 56px; }
         .toolbar { margin-left: -16px; margin-right: -16px; padding-left: 16px; padding-right: 16px; }
-        /* 手机版：筛选区默认折叠，只留一个「筛选」按钮 */
+        /* 手机版：筛选按钮与筛选区排版（折叠逻辑与桌面版一致，默认展开） */
         .filter-toggle {
           display: inline-flex;
           align-items: center;
@@ -436,14 +452,15 @@
       <header class="masthead">
         <div class="seal" aria-hidden="true">食</div>
         <div>
-          <h1>我的食谱<span class="en-title" lang="en">My Recipes</span></h1>
+          <h1>菜谱大全<span class="en-title" lang="en">Recipe Collection</span></h1>
           <p>收集来的方子都收在这里：手写的、小红书上存的，一道一道慢慢补齐。<span class="en" lang="en">Every recipe I collect lives here — handwritten notes and saves from Xiaohongshu (RedNote), filled in one dish at a time.</span></p>
+          <p>中式菜谱收集自《中国名菜谱》。<span class="en" lang="en">The Chinese recipes are collected from the cookbook series Zhongguo Ming Caipu (Famous Chinese Dishes).</span></p>
           <div class="count">已收录 <b>603</b> 道 · 主食 6 · 鸡肉 124 · 猪肉 121 · 牛肉 35 · 羊肉 8 · 兔肉 10 · 鸭 69 · 禽蛋 49 · 野味 4 · 虾 13 · 海鲜 20 · 素菜 139 · 甜品 5<span class="en" lang="en"> &nbsp;·&nbsp; 603 recipes · Staples 6 · Chicken 124 · Pork 121 · Beef 35 · Lamb 8 · Rabbit 10 · Duck 69 · Poultry &amp; Eggs 49 · Game 4 · Prawn 13 · Seafood 20 · Vegetarian 139 · Desserts 5</span></div>
         </div>
       </header>
 
       <div class="toolbar" role="search">
-        <button class="filter-toggle" id="filter-toggle" type="button" aria-expanded="false" aria-controls="toolbar-body">筛选 · <span lang="en">Filters</span> <span class="chev">▾</span></button>
+        <button class="filter-toggle" id="filter-toggle" type="button" aria-expanded="true" aria-controls="toolbar-body">筛选 · <span lang="en">Filters</span> <span class="chev">▾</span></button>
         <div class="toolbar-body" id="toolbar-body">
         <label class="search">
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
@@ -481,11 +498,11 @@
         <div class="chips region-chips" id="region-chips" hidden>
           <span class="filter-label">地方菜 <span lang="en">Regional (China)</span>：</span>
           <button class="chip" type="button" data-region="all" aria-pressed="true">全部中国菜 <span lang="en">All Chinese</span> (581)</button>
-          <button class="chip" type="button" data-region="sichuan" aria-pressed="false">四川 <span lang="en">Sichuan</span> (176)</button>
+          <button class="chip" type="button" data-region="sichuan" aria-pressed="false">四川 <span lang="en">Sichuan</span> (179)</button>
           <button class="chip" type="button" data-region="zhejiang" aria-pressed="false">浙江 <span lang="en">Zhejiang</span> (119)</button>
-          <button class="chip" type="button" data-region="shanghai" aria-pressed="false">上海 <span lang="en">Shanghai</span> (126)</button>
-          <button class="chip" type="button" data-region="guangdong" aria-pressed="false">广东 <span lang="en">Guangdong</span> (143)</button>
-          <button class="chip" type="button" data-region="other" aria-pressed="false">其他中国菜 <span lang="en">Other Chinese</span> (17)</button>
+          <button class="chip" type="button" data-region="shanghai" aria-pressed="false">上海 <span lang="en">Shanghai</span> (128)</button>
+          <button class="chip" type="button" data-region="guangdong" aria-pressed="false">广东 <span lang="en">Guangdong</span> (147)</button>
+          <button class="chip" type="button" data-region="other" aria-pressed="false">其他中国菜 <span lang="en">Other Chinese</span> (8)</button>
         </div>
         </div>
       </div>
@@ -944,7 +961,7 @@
         </article>
 
         <!-- 12. 港式杨枝甘露（家庭版） -->
-        <article class="card" data-cat="tianpin" data-country="china" data-region="other" data-search="港式杨枝甘露 杨枝甘露 芒果 西米 西柚 椰浆 甜品 主厨Tim hong kong mango pomelo sago dessert coconut chef tim">
+        <article class="card" data-cat="tianpin" data-country="china" data-region="guangdong" data-search="港式杨枝甘露 杨枝甘露 芒果 西米 西柚 椰浆 甜品 主厨Tim hong kong mango pomelo sago dessert coconut chef tim">
           <div class="card-body">
             <div class="card-meta">
               <span class="tag tag-tianpin">甜品 <span lang="en">Desserts</span></span>
@@ -1189,7 +1206,7 @@
         </article>
 
         <!-- 18. 宫保虾球 -->
-        <article class="card" data-cat="xia" data-country="china" data-region="other" data-search="宫保虾球 宫保 虾球 虾 花生 花椒 干辣椒 宫保汁 陈醋 Jin_ism kung pao prawn prawns peanuts sichuan pepper dried chilli kung pao sauce">
+        <article class="card" data-cat="xia" data-country="china" data-region="sichuan" data-search="宫保虾球 宫保 虾球 虾 花生 花椒 干辣椒 宫保汁 陈醋 Jin_ism kung pao prawn prawns peanuts sichuan pepper dried chilli kung pao sauce">
           <div class="card-body">
             <div class="card-meta">
               <span class="tag tag-xia">虾 <span lang="en">Prawn</span></span>
@@ -1237,7 +1254,7 @@
         </article>
 
         <!-- 19. 干烧虾仁&滑蛋饭 -->
-        <article class="card" data-cat="xia" data-country="china" data-region="other" data-search="干烧虾仁滑蛋饭 干烧 虾仁 虾 滑蛋 鸡蛋 豆瓣辣酱 番茄沙司 米饭 Jin_ism dry-braised prawns prawn silky scrambled egg rice doubanjiang tomato ketchup">
+        <article class="card" data-cat="xia" data-country="china" data-region="sichuan" data-search="干烧虾仁滑蛋饭 干烧 虾仁 虾 滑蛋 鸡蛋 豆瓣辣酱 番茄沙司 米饭 Jin_ism dry-braised prawns prawn silky scrambled egg rice doubanjiang tomato ketchup">
           <div class="card-body">
             <div class="card-meta">
               <span class="tag tag-xia">虾 <span lang="en">Prawn</span></span>
@@ -1455,7 +1472,7 @@
         </article>
 
         <!-- 25. 海皇粉丝煲 -->
-        <article class="card" data-cat="haixian" data-country="china" data-region="other" data-search="海皇粉丝煲 粉丝煲 粉丝 鲜虾 虾 鱿鱼 XO酱 砂锅 海鲜 长宁斯坦森 小红书 seafood vermicelli claypot glass noodles prawns prawn squid xo sauce casserole changning stanson rednote">
+        <article class="card" data-cat="haixian" data-country="china" data-region="guangdong" data-search="海皇粉丝煲 粉丝煲 粉丝 鲜虾 虾 鱿鱼 XO酱 砂锅 海鲜 长宁斯坦森 小红书 seafood vermicelli claypot glass noodles prawns prawn squid xo sauce casserole changning stanson rednote">
           <div class="card-body">
             <div class="card-meta">
               <span class="tag tag-haixian">海鲜 <span lang="en">Seafood</span></span>
@@ -1629,7 +1646,7 @@
         </article>
 
         <!-- 29. 上海五香素鸭 -->
-        <article class="card" data-cat="sucai" data-country="china" data-region="other" data-search="上海五香素鸭 素鸭 豆腐衣 香菇 金针菇 胡萝卜 八角 蚝油 五香 上海 水瓶金太凯特Kate 小红书 shanghai five-spice vegetarian duck beancurd skin tofu skin shiitake enoki carrot star anise oyster sauce kate rednote">
+        <article class="card" data-cat="sucai" data-country="china" data-region="shanghai" data-search="上海五香素鸭 素鸭 豆腐衣 香菇 金针菇 胡萝卜 八角 蚝油 五香 上海 水瓶金太凯特Kate 小红书 shanghai five-spice vegetarian duck beancurd skin tofu skin shiitake enoki carrot star anise oyster sauce kate rednote">
           <div class="card-body">
             <div class="card-meta">
               <span class="tag tag-sucai">素菜 <span lang="en">Vegetarian</span></span>
@@ -1797,7 +1814,7 @@
         </article>
 
         <!-- 33. 鱼香茄子 -->
-        <article class="card" data-cat="sucai" data-country="china" data-region="other" data-search="鱼香茄子 茄子 肉末 青椒 红椒 郫县豆瓣酱 泡椒 生抽 香醋 白糖 淀粉 方的言 地方美食图鉴 小红书 yu xiang eggplant fish-fragrant eggplant aubergine minced pork green pepper red pepper pixian doubanjiang pickled chilli light soy sauce vinegar sugar starch fang de yan rednote">
+        <article class="card" data-cat="sucai" data-country="china" data-region="sichuan" data-search="鱼香茄子 茄子 肉末 青椒 红椒 郫县豆瓣酱 泡椒 生抽 香醋 白糖 淀粉 方的言 地方美食图鉴 小红书 yu xiang eggplant fish-fragrant eggplant aubergine minced pork green pepper red pepper pixian doubanjiang pickled chilli light soy sauce vinegar sugar starch fang de yan rednote">
           <div class="card-body">
             <div class="card-meta">
               <span class="tag tag-sucai">素菜 <span lang="en">Vegetarian</span></span>
@@ -2015,7 +2032,7 @@
         
         
         <!-- 40. 干炒牛河 -->
-        <article class="card" data-cat="zhushi" data-country="china" data-region="other" data-search="干炒牛河 牛里脊 河粉 绿豆芽 韭黄 洋葱 小葱 锅气 每日一食 小红书 dry fried beef chow fun beef tenderloin flat rice noodles ho fun bean sprouts yellow chives onion spring onion wok hei mei ri yi shi rednote">
+        <article class="card" data-cat="zhushi" data-country="china" data-region="guangdong" data-search="干炒牛河 牛里脊 河粉 绿豆芽 韭黄 洋葱 小葱 锅气 每日一食 小红书 dry fried beef chow fun beef tenderloin flat rice noodles ho fun bean sprouts yellow chives onion spring onion wok hei mei ri yi shi rednote">
           <div class="card-body">
             <div class="card-meta">
               <span class="tag tag-zhushi">主食 · 粉面 <span lang="en">Staples · Noodles</span></span>
@@ -2060,7 +2077,7 @@
         </article>
 
         <!-- 41. 豉油皇炒面 -->
-        <article class="card" data-cat="zhushi" data-country="china" data-region="other" data-search="豉油皇炒面 碱水面 港式炒面 豆芽 韭黄 青葱 豉油 粤式 控水 小饭 小红书 soy sauce fried noodles cantonese alkaline noodles hong kong style chow mein bean sprouts yellow chives spring onion xiao fan rednote">
+        <article class="card" data-cat="zhushi" data-country="china" data-region="guangdong" data-search="豉油皇炒面 碱水面 港式炒面 豆芽 韭黄 青葱 豉油 粤式 控水 小饭 小红书 soy sauce fried noodles cantonese alkaline noodles hong kong style chow mein bean sprouts yellow chives spring onion xiao fan rednote">
           <div class="card-body">
             <div class="card-meta">
               <span class="tag tag-zhushi">主食 · 粉面 <span lang="en">Staples · Noodles</span></span>
@@ -2106,7 +2123,7 @@
         </article>
 
         <!-- 42. 上海葱油拌面 -->
-        <article class="card" data-cat="zhushi" data-country="china" data-region="other" data-search="上海葱油拌面 葱油 拌面 细面 阳春面 鸡蛋面 小香葱 开洋 虾米 本帮 上海菜 甜盐食记 小红书 shanghai scallion oil noodles spring onion dried prawn tian yan shi ji rednote">
+        <article class="card" data-cat="zhushi" data-country="china" data-region="shanghai" data-search="上海葱油拌面 葱油 拌面 细面 阳春面 鸡蛋面 小香葱 开洋 虾米 本帮 上海菜 甜盐食记 小红书 shanghai scallion oil noodles spring onion dried prawn tian yan shi ji rednote">
           <div class="card-body">
             <div class="card-meta">
               <span class="tag tag-zhushi">主食 · 粉面 <span lang="en">Staples · Noodles</span></span>
@@ -18337,28 +18354,18 @@
         var activeCountry = 'all';
         var activeRegion = 'all';
 
-        // 手机版筛选折叠：默认收起，点「筛选」按钮展开/收起；桌面版始终展开
+        // 筛选折叠：默认展开（所有宽度），点「筛选」按钮收起/展开整个筛选区
         var filterToggle = document.getElementById('filter-toggle');
         var toolbarBody = document.getElementById('toolbar-body');
-        var mobileQuery = window.matchMedia('(max-width: 560px)');
         function syncFilterCollapse() {
-          if (mobileQuery.matches) {
-            var open = filterToggle.getAttribute('aria-expanded') === 'true';
-            toolbarBody.hidden = !open;
-          } else {
-            toolbarBody.hidden = false;
-          }
+          var open = filterToggle.getAttribute('aria-expanded') === 'true';
+          toolbarBody.hidden = !open;
         }
         filterToggle.addEventListener('click', function () {
           var open = filterToggle.getAttribute('aria-expanded') === 'true';
           filterToggle.setAttribute('aria-expanded', String(!open));
           syncFilterCollapse();
         });
-        if (mobileQuery.addEventListener) {
-          mobileQuery.addEventListener('change', syncFilterCollapse);
-        } else if (mobileQuery.addListener) {
-          mobileQuery.addListener(syncFilterCollapse);
-        }
         syncFilterCollapse();
 
         function applyFilter() {
