@@ -175,6 +175,8 @@
         transition: background .15s ease, color .15s ease, border-color .15s ease;
       }
       .chip:hover { border-color: var(--vermillion); color: var(--vermillion); }
+      .chip[disabled] { opacity: .38; cursor: not-allowed; }
+      .chip[disabled]:hover { border-color: var(--line); color: var(--ink-soft); }
       .chips.region-chips[hidden] { display: none; }
       .chips.region-chips {
         width: 100%;
@@ -38636,21 +38638,82 @@
         });
         syncFilterCollapse();
 
-        function applyFilter() {
+        // 预先缓存每张卡片的分类信息与可搜索文本，联动计数时不用反复读 DOM
+        cards.forEach(function (card) {
+          card._cat = card.getAttribute('data-cat');
+          card._country = card.getAttribute('data-country');
+          card._region = card.getAttribute('data-region');
+          card._text = (card.querySelector('h2').textContent + ' ' + (card.getAttribute('data-search') || '')).toLowerCase();
+        });
+
+        // 卡片是否通过筛选；ignore 指明哪一组筛选在计数时不算（算它自己的可选数量时要用其余条件）
+        function cardPasses(card, ignore) {
           var term = q.value.trim().toLowerCase();
+          if (term && card._text.indexOf(term) === -1) return false;
+          if (ignore !== 'cat' && activeCat !== 'all' && card._cat !== activeCat) return false;
+          if (ignore !== 'country' && activeCountry !== 'all' && card._country !== activeCountry) return false;
+          // 地方菜是中国的下级筛选：给国家计数时不算它（切到别的国家时它本来就会复位）
+          if (ignore !== 'region' && ignore !== 'country' && activeCountry === 'china' && activeRegion !== 'all' && card._region !== activeRegion) return false;
+          return true;
+        }
+
+        // 记住每个筛选按钮不带数量的文字，联动时只换后面的数量
+        function storeLabel(chip) {
+          chip._labelHtml = chip.innerHTML.replace(/\s*\(\d+\)\s*$/, '');
+        }
+        chips.forEach(storeLabel);
+        countryChips.forEach(storeLabel);
+        regionChips.forEach(storeLabel);
+
+        function setChipCount(chip, count, isActive) {
+          chip.innerHTML = chip._labelHtml + ' (' + count + ')';
+          // 当前条件下没有菜的选项变灰不可点；正在选中的选项永远可点，方便切回去
+          chip.disabled = count === 0 && !isActive;
+        }
+
+        // 双向联动：选了地区，国家与食材的数量跟着变；选了食材，国家与地区的数量也跟着变
+        function updateFacetCounts() {
+          var catCounts = {}, countryCounts = {}, regionCounts = {};
+          var catTotal = 0, countryTotal = 0, regionTotal = 0;
+          cards.forEach(function (card) {
+            if (cardPasses(card, 'cat')) {
+              catTotal++;
+              catCounts[card._cat] = (catCounts[card._cat] || 0) + 1;
+            }
+            if (cardPasses(card, 'country')) {
+              countryTotal++;
+              countryCounts[card._country] = (countryCounts[card._country] || 0) + 1;
+            }
+            if (card._country === 'china' && cardPasses(card, 'region')) {
+              regionTotal++;
+              if (card._region) regionCounts[card._region] = (regionCounts[card._region] || 0) + 1;
+            }
+          });
+          chips.forEach(function (chip) {
+            var v = chip.getAttribute('data-cat');
+            setChipCount(chip, v === 'all' ? catTotal : (catCounts[v] || 0), v === activeCat);
+          });
+          countryChips.forEach(function (chip) {
+            var v = chip.getAttribute('data-country');
+            setChipCount(chip, v === 'all' ? countryTotal : (countryCounts[v] || 0), v === activeCountry);
+          });
+          regionChips.forEach(function (chip) {
+            var v = chip.getAttribute('data-region');
+            setChipCount(chip, v === 'all' ? regionTotal : (regionCounts[v] || 0), v === activeRegion);
+          });
+        }
+
+        function applyFilter() {
           var visible = 0;
           cards.forEach(function (card) {
-            var catOk = activeCat === 'all' || card.getAttribute('data-cat') === activeCat;
-            var countryOk = activeCountry === 'all' || card.getAttribute('data-country') === activeCountry;
-            var regionOk = activeCountry !== 'china' || activeRegion === 'all' || card.getAttribute('data-region') === activeRegion;
-            var text = (card.querySelector('h2').textContent + ' ' + (card.getAttribute('data-search') || '')).toLowerCase();
-            var termOk = !term || text.indexOf(term) !== -1;
-            var show = catOk && countryOk && regionOk && termOk;
+            var show = cardPasses(card, '');
             card.classList.toggle('hidden-card', !show);
             if (show) visible++;
           });
           empty.classList.toggle('show', visible === 0);
+          updateFacetCounts();
         }
+        applyFilter();
 
         q.addEventListener('input', applyFilter);
         chips.forEach(function (chip) {
