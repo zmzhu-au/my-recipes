@@ -445,6 +445,10 @@
         .filter-toggle[aria-expanded="true"] .chev { transform: rotate(180deg); }
         .toolbar-body { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; width: 100%; }
         .toolbar-body[hidden] { display: none; }
+        /* 手机版筛选展开时工具栏高度接近甚至超过一屏，若仍吸顶会把整屏盖住、
+           菜谱只能在它底下滚动看不见，看起来就像滑不动；展开时取消吸顶让它随页面
+           一起滚走，折叠后只剩一行按钮，恢复吸顶。版式与折叠行为不变。 */
+        .toolbar:has(> .toolbar-body:not([hidden])) { position: static; }
         header.masthead { padding-top: 32px; }
         .seal { width: 48px; height: 48px; font-size: 28px; }
         .grid { grid-template-columns: 1fr; gap: 18px; }
